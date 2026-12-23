@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, screen } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
 
@@ -7,17 +7,32 @@ if (started) {
   app.quit();
 }
 
+const PET_SIZE = 128;
+
 const createWindow = () => {
+  const { workArea } = screen.getPrimaryDisplay();
   // Create the browser window.
   const mainWindow = new BrowserWindow({
-    width: 128,
-    height: 128,
+    x: (workArea.x + workArea.width) - PET_SIZE,
+    y: (workArea.y + workArea.height) - PET_SIZE,
+    width: PET_SIZE,
+    height: PET_SIZE,
     frame: false,
     transparent: true,
     resizable: false,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    focusable: false,
+    hasShadow: false,
+    show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
     },
+  });
+
+  mainWindow.setAlwaysOnTop(true, 'screen-saver');
+  mainWindow.once('ready-to-show', () => {
+    mainWindow.showInactive();
   });
 
   // and load the index.html of the app.
